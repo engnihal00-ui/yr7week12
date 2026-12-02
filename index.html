@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loop Challenge – Year 7 ICT Lesson Control Centre</title>
+<style>
+:root{--bg:#eef3fb;--card:#fff;--ink:#14213d;--mut:#5a6785;--line:#d5deef;--blue:#2563eb;--green:#16a34a;--amber:#f59e0b;--red:#dc2626;--purple:#7c3aed;--teal:#0891b2;--soft:#f3f6fd;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1226;--card:#141d38;--ink:#eaf0ff;--mut:#9fb0d8;--line:#27345c;--soft:#1b2646;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1226;--card:#141d38;--ink:#eaf0ff;--mut:#9fb0d8;--line:#27345c;--soft:#1b2646;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{font-size:min(1.0417vw,1.852vh);height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+header{background:linear-gradient(100deg,#064e3b,#0891b2 55%,#7c3aed);color:#fff;padding:.7rem 1.4rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;height:6rem;flex:none}
+header h1{font-size:1.9rem;line-height:1.1}header .sub{font-size:1rem;margin-top:.3rem;display:flex;gap:.5rem;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.2);border-radius:2rem;padding:.1rem .7rem;font-weight:600}
+.clock{text-align:right}.clock b{font-size:2.6rem;font-variant-numeric:tabular-nums;display:block;line-height:1}.clock span{font-size:1.05rem}
+.tabs{display:flex;gap:.4rem;padding:.4rem 1rem;flex:none;height:3.4rem;background:var(--card);border-top:2px solid var(--line)}
+.tabs button{flex:1;border-radius:.7rem;background:var(--soft);font-size:.95rem;font-weight:700;color:var(--mut)}
+.tabs button.on{background:var(--teal);color:#fff}
+.view{display:none;flex:1;min-height:0;padding:.7rem 1rem;gap:.7rem}.view.on{display:grid}
+#v-dash{grid-template-columns:1.05fr 1.15fr 1fr}
+.col{display:flex;flex-direction:column;gap:.7rem;min-height:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:.7rem 1rem;min-height:0;display:flex;flex-direction:column}
+.card h2{font-size:1.1rem;text-transform:uppercase;letter-spacing:.06rem;color:var(--teal);margin-bottom:.4rem}
+.grow{flex:1}
+.big{font-size:5.2rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+.big.warn{color:var(--amber)}.big.done{color:var(--green)}
+.bar{height:.7rem;background:var(--soft);border-radius:1rem;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));width:0;transition:width .4s}
+.ctrl{display:flex;gap:.5rem;margin-top:.6rem}.ctrl button{flex:1;padding:.5rem;border-radius:.7rem;font-weight:700;font-size:1.05rem;background:var(--soft);border:2px solid var(--line)}
+.ctrl .go{background:var(--green);color:#fff;border-color:var(--green)}
+@keyframes pulse{50%{background:color-mix(in srgb,var(--red) 22%,var(--card))}}
+#toast{position:fixed;top:7rem;left:50%;transform:translateX(-50%);background:var(--purple);color:#fff;padding:.7rem 2rem;border-radius:2rem;font-size:1.5rem;font-weight:800;display:none;z-index:9}
+.lo{font-size:1.15rem;font-weight:800;line-height:1.25;border-left:.35rem solid var(--purple);padding:.1rem .6rem;margin-bottom:.4rem}
+.stg{margin-top:.5rem;padding:.4rem .7rem;border-radius:.7rem;background:var(--soft);border:2px solid var(--blue);font-size:1.1rem}.stg .r{display:flex;justify-content:space-between;align-items:center}.stg .t{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums}.stg.alert{border-color:var(--red);animation:pulse 1s infinite}.stg.alert .t{color:var(--red)}
+.dots{display:flex;gap:.3rem;margin-top:.2rem}.dot{flex:1;border-radius:.4rem;background:var(--line);font-weight:700;padding:.1rem;color:var(--ink)}.dot.d{background:var(--green);color:#fff}.dot.c{background:var(--blue);color:#fff}
+#trk{overflow:auto}.trow{display:grid;grid-template-columns:7rem 1fr 3rem 2.2rem 2.2rem;gap:.5rem;align-items:center;margin-bottom:.5rem;font-size:1.1rem}.trow button{border-radius:.5rem;background:var(--soft);border:2px solid var(--line);font-weight:800;font-size:1.1rem}.tn{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tp{font-weight:800}
+ul.obj{list-style:none;padding:0}ul.obj li{font-size:1.05rem;padding:.25rem 0 .25rem 1.7rem;position:relative;line-height:1.25}ul.obj li:before{content:"🎯";position:absolute;left:0}
+.chk{display:flex;align-items:center;gap:.6rem;padding:.28rem .5rem;border-radius:.6rem;font-size:1.02rem;cursor:pointer;user-select:none;line-height:1.2}.chk:hover{background:var(--soft)}
+.chk i{flex:none;width:1.4rem;height:1.4rem;border:2px solid var(--mut);border-radius:.4rem;display:grid;place-items:center;font-style:normal;font-size:1rem;color:#fff}
+.chk.on i{background:var(--green);border-color:var(--green)}.chk.on span{text-decoration:line-through;color:var(--mut)}
+.prog{display:flex;align-items:center;gap:.7rem;margin-top:.4rem}.prog .bar{flex:1;height:1rem}.prog b{font-size:1.4rem;min-width:4rem;text-align:right}.prog .bar i{background:linear-gradient(90deg,var(--green),#84cc16)}
+.value{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:0}.value h2{color:#fde68a}
+.value h3{font-size:1.5rem}.value q{display:block;font-style:italic;font-size:1.05rem;margin:.3rem 0}.value ul{padding-left:1.2rem;font-size:1rem;line-height:1.35}
+.mission{background:linear-gradient(135deg,#064e3b,#0f3a5e);color:#fff;border:0}.mission h2{color:#fcd34d}.mission h3{font-size:1.4rem}
+.mt{display:flex;gap:.5rem;align-items:center;margin:.4rem 0}.mb{padding:.3rem .9rem;border-radius:2rem;background:rgba(255,255,255,.15);font-weight:700;font-size:1rem;color:#fff}.mb.on{background:#facc15;color:#111}
+.ck{font-size:.95rem;margin-left:auto;cursor:pointer}
+.rule,pre.code{font-family:Consolas,monospace;background:rgba(0,0,0,.35);color:#fff;border-radius:.6rem;padding:.4rem .7rem;font-size:1.05rem;line-height:1.5;white-space:pre}
+pre.code{background:#0b1226;color:#e2e8f0;font-size:.95rem;margin:.2rem 0;overflow:auto}pre.code b{color:#4ade80}pre.code u{color:#f87171;text-decoration:none}
+.out{background:#0b1226;color:#e2e8f0;font-family:Consolas,monospace;border-radius:.6rem;padding:.4rem .6rem;flex:1;min-height:2.6rem;overflow:auto;font-size:.95rem}
+.out.row{display:flex;flex-wrap:wrap;gap:.2rem .9rem;align-content:flex-start}.out .w{color:#fca5a5}.out .g{color:#86efac}
+.page{grid-template-columns:1fr}
+.qwrap{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;overflow:auto;align-content:start}
+.q{background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:.6rem .9rem}
+.q .tag{font-size:.75rem;color:var(--purple);font-weight:800;text-transform:uppercase}.q p{font-size:1rem;margin:.2rem 0 .4rem}
+.q code,.code{font-family:Consolas,monospace;background:var(--soft);border-radius:.4rem;padding:.1rem .4rem;white-space:pre-wrap}
+.opt{display:block;width:100%;text-align:left;padding:.4rem .7rem;margin:.25rem 0;border-radius:.6rem;background:var(--soft);border:2px solid var(--line);font-size:1rem}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt.ok{background:#16a34a;color:#fff;border-color:#16a34a}.opt.bad{background:#dc2626;color:#fff;border-color:#dc2626}
+.fb{font-size:.95rem;font-weight:600;min-height:1.2rem}.fb.ok{color:var(--green)}.fb.bad{color:var(--red)}
+.mrow2{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:.2rem 0;font-size:.95rem}
+select,input[type=text],input[type=number]{font:inherit;padding:.2rem .4rem;border-radius:.4rem;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn{padding:.45rem 1.1rem;border-radius:.7rem;background:var(--blue);color:#fff;font-weight:700;font-size:1rem}.btn.alt{background:var(--amber);color:#111}.btn.g{background:var(--green)}
+.scorebar{display:flex;align-items:center;gap:1rem;background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:.5rem 1rem}.scorebar .sc{font-size:1.8rem;font-weight:800}.scorebar .bar{flex:1;height:1rem}
+#review{display:none;background:var(--card);border:2px dashed var(--amber);border-radius:1rem;padding:.5rem 1rem;font-size:.95rem}
+#v-prac{grid-template-columns:1fr 1fr 1fr .85fr;grid-template-rows:1fr 1fr}
+.tk{display:flex;flex-direction:column;gap:.3rem;font-size:1rem;overflow:auto}
+.tk h2 span{background:var(--teal);color:#fff;border-radius:50%;display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;font-size:.9rem;margin-right:.4rem}
+.tk input[type=number],.tk input[type=text]{width:7rem}
+.pck{grid-row:1/3;grid-column:4}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}.chip{padding:.3rem .7rem;border-radius:2rem;background:var(--soft);border:2px solid var(--line);font-size:.95rem}.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.traf{display:grid;gap:.7rem}.traf button{padding:.8rem;border-radius:1rem;font-size:1.2rem;font-weight:800;color:#fff}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;overflow:auto;align-content:start}
+.ex textarea,.tin{width:100%;font:inherit;padding:.4rem;border-radius:.6rem;border:2px solid var(--line);background:var(--soft);color:var(--ink)}.ex textarea{height:5.5rem;resize:none}.ex label{font-weight:700;font-size:1.05rem}
+#tms{grid-template-columns:repeat(3,1fr)}.tin{margin:.3rem 0}textarea.tin{height:5rem;resize:none}
+#v-proj{grid-template-columns:1fr 1.2fr 1fr}
+.fr{display:grid;grid-template-columns:7rem 1fr;gap:.3rem .6rem;align-items:center;font-size:1rem}
+</style></head>
+<body>
+<header>
+ <div><h1>🔁 Loop Challenge – For &amp; While Loops in Python</h1>
+ <div class="sub"><span class="pill">ICT / Computing</span><span class="pill">Year 7</span><span class="pill">Eng. Nihal Saeed</span><span class="pill">⏱ 50 minutes</span></div></div>
+ <div class="clock"><b id="clk">--:--:--</b><span id="dt"></span></div>
+</header>
+<div id="toast"></div>
+
+<section class="view on" id="v-dash">
+ <div class="col">
+  <div class="card"><h2>⏱ Lesson Countdown</h2>
+   <div class="big" id="tot">50:00</div>
+   <div class="bar" style="margin-top:.5rem"><i id="totbar"></i></div><div class="stg" id="stg"></div>
+   <div class="ctrl"><button class="go" id="bgo">▶ Start</button><button id="bskip">⏭ Next stage</button><button id="brst">↺ Reset</button></div>
+  </div>
+  <div class="card grow"><h2>👥 Team Progress Tracker <small style="text-transform:none;color:var(--mut)">(steps done, of 8)</small></h2><div id="trk"></div></div>
+ </div>
+ <div class="col">
+  <div class="card"><h2>By the end of the lesson, I can…</h2>
+   <ul class="obj"><li>Explain why <b>loops</b> are useful</li><li>Write a <b>for</b> loop that repeats a set number of times</li><li>Write a <b>while</b> loop that repeats until a condition is met</li><li>Test and fix an error in a loop program</li></ul></div>
+  <div class="card grow"><h2>✅ Success Criteria</h2><div class="lo">Use for and/or while loops in Python to repeat an action a controlled number of times or until a condition is met</div><div id="sc"></div>
+   <div class="prog"><div class="bar"><i id="scbar"></i></div><b id="scp">0%</b></div></div>
+ </div>
+ <div class="col">
+  <div class="card value"><h2>⭐ Value of the Month</h2><h3>Teamwork</h3>
+   <q>Great things happen when we work together and help each other.</q>
+   <ul><li>Listen to every idea.</li><li>Take turns on the keyboard.</li><li>Help your partner fix bugs.</li><li>Celebrate each other’s success.</li></ul></div>
+  <div class="card mission grow"><h2>🚀 Today’s Challenge</h2><h3>MISSION: MASTER THE LOOP!</h3>
+   <div class="mt"><button class="mb on" data-m="for">for loop</button><button class="mb" data-m="while">while loop</button><label class="ck"><input type="checkbox" id="noupd" disabled> remove update line</label></div>
+   <div class="rule" id="mcode"></div>
+   <div style="display:flex;gap:.6rem;margin-top:.5rem;flex:1;min-height:0"><button class="btn g" id="mrun" style="align-self:flex-start">▶ Run</button><div class="out row" id="mout"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="view page" id="v-ass" style="grid-template-rows:auto 1fr auto">
+ <div class="scorebar"><b style="font-size:1.3rem">📝 Assessment Zone</b><span class="sc" id="score">0 / 6</span><div class="bar"><i id="scorebar"></i></div><button class="btn alt" id="rev">🔍 Check mistakes</button><button class="btn" id="again">↻ Try again</button></div>
+ <div class="qwrap" id="qs"></div><div id="review"></div>
+</section>
+
+<section class="view" id="v-prac">
+ <div class="card tk"><h2><span>1</span>Countdown (for)</h2><div>Count 10 → 1, then “Blast off!”</div><button class="btn g" id="r1" style="align-self:flex-start">▶ Model output</button><div class="out row" id="o1"></div></div>
+ <div class="card tk"><h2><span>2</span>Times table (for)</h2><div>Number: <input type="number" id="tn" value="7" min="1" max="12"> <button class="btn g" id="r2">▶ Run</button></div><div class="out" id="o2"></div></div>
+ <div class="card tk"><h2><span>3</span>Password guard (while)</h2><div>Guess: <input type="text" id="pw" placeholder="type…"> <button class="btn g" id="r3">Enter</button></div><div class="out" id="o3"></div></div>
+ <div class="card tk"><h2><span>4</span>Debug</h2><pre class="code" id="dbc"></pre><div><button class="btn g" id="dr">▶ Run</button> <button class="btn alt" id="df">💡 Show fix</button></div><div class="out row" id="od"></div></div>
+ <div class="card tk"><h2><span>5</span>Extend it</h2><div class="chips" id="imp"></div><h2 style="margin-top:.5rem">📚 Vocabulary</h2><div class="chips" id="voc"></div><div class="fb ok" id="vdef"></div></div>
+ <div class="card tk"><h2>🔎 Trace it</h2><pre class="code">for i in range(1, 4):
+    print(i * 2)</pre><div>Predict the output, then check:</div><button class="btn" id="trc" style="align-self:flex-start">Reveal</button><div class="out row" id="otr"></div></div>
+ <div class="card tk pck"><h2>Practical Checklist</h2><div id="pc"></div><div class="prog"><div class="bar"><i id="pcbar"></i></div><b id="pcp">0%</b></div></div>
+</section>
+
+<section class="view" id="v-proj">
+ <div class="card"><h2>🐍 Daily Energy Calculator</h2><div id="ps"></div><div class="prog"><div class="bar"><i id="psbar"></i></div><b id="psp">0%</b></div></div>
+ <div class="card"><h2>Live Calculator</h2>
+  <div class="fr"><label>Name</label><input type="text" id="cn" value=""><label>Age (years)</label><input type="text" id="ca"><label>Weight (kg)</label><input type="text" id="cw"><label>Height (cm)</label><input type="text" id="ch"><label>Gender</label><div><label><input type="radio" name="g" value="m" checked> m</label> &nbsp; <label><input type="radio" name="g" value="f"> f</label></div></div>
+  <button class="btn g" id="cb" style="margin:.6rem 0">Calculate</button><div class="fb ok" id="cr" style="font-size:1.15rem"></div><div style="font-size:.85rem;color:var(--mut)">This is only an estimate. Ask a doctor or nutritionist about real food needs.</div></div>
+ <div class="card"><h2>🧪 Test your program</h2><div class="chips" id="tst" style="flex-direction:column;align-items:stretch"></div><div class="fb" style="margin-top:.5rem;color:var(--mut)">Formula: 10×weight + 6.25×height − 5×age, +5 (m) or −161 (f), × 1.4</div></div>
+</section>
+
+<section class="view page" id="v-ple" style="grid-template-columns:1.6fr 1fr">
+ <div class="card"><h2>🎫 Plenary &amp; Exit Ticket</h2><div class="ex">
+  <div><label>1. When would you use a for loop?</label><textarea></textarea></div>
+  <div><label>2. When would you use a while loop?</label><textarea></textarea></div>
+  <div><label>3. What causes an infinite loop and how do you fix it?</label><textarea></textarea></div>
+  <div><label>4. Write a for loop that prints 1 to 3.</label><textarea></textarea></div></div></div>
+ <div class="card"><h2>🚦 Self-Assessment (class tally)</h2><div class="traf" id="traf"></div><button class="btn" style="margin-top:.7rem" id="trst">↺ Reset tally</button></div>
+</section>
+
+<section class="view page" id="v-team" style="grid-template-rows:auto 1fr"><div class="scorebar"><b style="font-size:1.3rem">👥 Teams &amp; Team Names</b><span style="flex:1"></span><button class="btn g" id="addt">+ Add team</button></div><div class="qwrap" id="tms"></div></section>
+
+<nav class="tabs" id="tabs">
+ <button class="on" data-t="dash">🏠 Dashboard</button><button data-t="ass">📝 Assessment Zone</button><button data-t="prac">💻 Practical – Loop Challenge</button><button data-t="proj">🐍 Energy Project</button><button data-t="ple">🎫 Plenary &amp; Exit Ticket</button><button data-t="team">👥 Teams</button>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,'0'),fmt=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('#tabs').onclick=e=>{const t=e.target.closest('button');if(!t)return;$$('#tabs button').forEach(b=>b.classList.toggle('on',b===t));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.t))};
+function tick(){const d=new Date();$('#clk').textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':');$('#dt').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+tick();setInterval(tick,1000);
+/* timers */
+const ST=[{n:'Starter',m:5,i:'🔍'},{n:'Teacher Modelling',m:10,i:'👩‍🏫'},{n:'Guided Practice',m:10,i:'🤝'},{n:'Practical Challenge',m:20,i:'💻'},{n:'Plenary',m:5,i:'🎫'}];
+let rem,cur,run=false,fin=false,timer=null;
+function reset(){rem=ST.map(s=>s.m*60);cur=0;run=false;fin=false;clearInterval(timer);draw()}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(a.currentTime+.4)}catch(e){}}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3500)}
+function next(){if(cur<ST.length-1){rem[cur]=0;cur++;beep();toast('Next: '+ST[cur].i+' '+ST[cur].n)}else{rem[cur]=0;run=false;fin=true;clearInterval(timer);beep();toast('🎉 Lesson complete!')}draw()}
+function step(){if(!run)return;rem[cur]--;if(rem[cur]<=0)next();else draw()}
+function jump(i){rem=ST.map((s,j)=>j<i?0:s.m*60);cur=i;fin=false;draw()}
+function draw(){const total=rem.reduce((a,b)=>a+b,0);const t=$('#tot');t.textContent=fmt(total);t.className='big'+(fin?' done':total<=300&&total>0?' warn':'');
+ $('#totbar').style.width=(100-total/3000*100)+'%';$('#bgo').textContent=run?'⏸ Pause':(total<3000&&!fin?'▶ Resume':'▶ Start');
+ const c=ST[Math.min(cur,ST.length-1)],al=!fin&&run&&rem[cur]<=60;$('#stg').className='stg'+(al?' alert':'');$('#stg').innerHTML=`<div class="r"><span>${fin?'🎉':c.i} <b>${fin?'Lesson complete':c.n}</b> ${al?'⚠ Almost finished!':''}</span><span class="t">${fmt(rem[cur])}</span></div><div class="dots">${ST.map((s,i)=>`<button class="dot ${i<cur||fin?'d':i===cur?'c':''}" data-i="${i}" title="${s.n}">${i+1}</button>`).join('')}</div>`}
+$('#stg').onclick=e=>{const s=e.target.closest('.dot');if(s)jump(+s.dataset.i)};
+$('#bgo').onclick=()=>{if(fin)return;run=!run;clearInterval(timer);if(run)timer=setInterval(step,1000);draw()};
+$('#bskip').onclick=()=>{if(!fin)next()};$('#brst').onclick=reset;reset();
+/* checklists */
+function mk(sel,items,bar,pct){const el=$(sel);let st=items.map(()=>0);const r=()=>{el.innerHTML=items.map((t,i)=>`<div class="chk ${st[i]?'on':''}" data-i="${i}"><i>${st[i]?'✓':''}</i><span>${t}</span></div>`).join('');const p=Math.round(st.filter(Boolean).length/items.length*100);$(bar).style.width=p+'%';$(pct).textContent=p+'%'};
+ el.onclick=e=>{const c=e.target.closest('.chk');if(c){st[+c.dataset.i]^=1;r()}};r()}
+mk('#sc',['I can explain what a loop is and when to use for or while.','I can write a for loop using range().','I can write a while loop that stops when a condition is met.','I can update the loop variable to avoid an infinite loop.','I can test, find and fix an error in a loop program.'],'#scbar','#scp');
+mk('#pc',['Wrote the countdown with a for loop.','Printed “Blast off!” at the end.','Wrote the times table program.','Wrote the while password guard.','Updated the loop variable.','Tested with different inputs.','Fixed and recorded one error.','Demonstrated to a partner/teacher.'],'#pcbar','#pcp');
+mk('#ps',['Start a new file (energy.py)','Ask the questions (input)','Work out the answer (process)','Show the answer (output)','Test your program','Design a simple form','Link the form to your code','Check and improve'],'#psbar','#psp');
+/* output player */
+function play(el,lines,ms,cls,done){clearInterval(el._t);el.innerHTML='';let i=0;el._t=setInterval(()=>{if(i>=lines.length){clearInterval(el._t);done&&done();return}const l=lines[i++],s=document.createElement('div');if(typeof l==='object'){s.textContent=l.t;s.className=l.c}else s.textContent=l;el.appendChild(s)},ms)}
+/* mission */
+let mode='for';
+function mc(){const nu=$('#noupd').checked;$('#mcode').textContent=mode==='for'?'for i in range(1, 6):\n    print(i)':'count = 1\nwhile count <= 5:\n    print(count)\n'+(nu?'    # count = count + 1  <- missing!':'    count = count + 1');$('#noupd').disabled=mode==='for';if(mode==='for')$('#noupd').checked=false}
+$$('.mb').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('.mb').forEach(x=>x.classList.toggle('on',x===b));mc();$('#mout').innerHTML=''});$('#noupd').onchange=()=>{mc();$('#mout').innerHTML=''};
+$('#mrun').onclick=()=>{if(mode==='while'&&$('#noupd').checked)play($('#mout'),['1','1','1','1','1','1','1',{t:'⚠ Infinite loop! Press Ctrl+C to stop.',c:'w'}],350);else play($('#mout'),['1','2','3','4','5',{t:'✅ Loop finished',c:'g'}],450)};mc();
+/* assessment */
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const MEAN=['Repeat a set number of times','Repeat until a condition is met','Makes the numbers to count through','Updates the counter'];
+const Q=[
+{tag:'Multiple choice',q:'You know exactly how many times to repeat an action. Which loop is best?',o:['for loop','while loop with no condition','if statement','print()'],c:0,e:'A for loop repeats a set number of times.'},
+{tag:'True or False',q:'A while loop keeps repeating as long as its condition is True.',o:['True','False'],c:0,e:'When the condition becomes False, the loop stops.',fixed:1},
+{tag:'Match code with meaning',match:[['for','Repeat a set number of times'],['while','Repeat until a condition is met'],['range()','Makes the numbers to count through'],['count = count + 1','Updates the counter']],opts:MEAN,e:'for = set number, while = until a condition, range() = number list, update = counter.'},
+{tag:'Correct code',q:'Which loop prints the numbers 1 to 5?',o:['for i in range(1, 6):','for i in range(1, 5):','for i in range(6):','for i in 1, 5:'],c:0,e:'range(1, 6) starts at 1 and stops BEFORE 6.'},
+{tag:'Find the error',q:'<code>count = 1\nwhile count <= 5:\n    print(count)</code> never stops. What is the fix?',o:['Add count = count + 1 inside the loop','Change print to Print','Change 5 to 50','Delete the word while'],c:0,e:'The counter must change, or the condition stays True forever.'},
+{tag:'Predict',q:'What is printed by <code>for i in range(1, 4):\n    print(i)</code>',o:['1 2 3','1 2 3 4','0 1 2 3','1 2'],c:0,e:'range(1, 4) gives 1, 2, 3 – it stops before 4.'}];
+let res;
+function build(){res=Q.map(()=>null);$('#review').style.display='none';
+ $('#qs').innerHTML=Q.map((q,n)=>{if(q.match){const rows=shuf(q.match);return `<div class="q" data-n="${n}"><span class="tag">Q${n+1} · ${q.tag}</span><p>Choose the meaning for each:</p>${rows.map(m=>`<div class="mrow2"><code>${m[0]}</code><select data-k="${m[1]}"><option value="">?</option>${shuf(q.opts).map(o=>`<option>${o}</option>`).join('')}</select></div>`).join('')}<button class="btn g" data-chk="${n}">Check</button><div class="fb"></div></div>`}
+ const os=q.fixed?q.o.map((t,i)=>[t,i]):shuf(q.o.map((t,i)=>[t,i]));
+ return `<div class="q" data-n="${n}"><span class="tag">Q${n+1} · ${q.tag}</span><p>${q.q}</p>${os.map(([t,i])=>`<button class="opt" data-i="${i}">${esc(t)}</button>`).join('')}<div class="fb"></div></div>`}).join('');upd()}
+function upd(){const s=res.filter(r=>r===true).length;$('#score').textContent=s+' / 6';$('#scorebar').style.width=s/6*100+'%'}
+$('#qs').onclick=e=>{const box=e.target.closest('.q');if(!box)return;const n=+box.dataset.n,q=Q[n],fb=box.querySelector('.fb');if(res[n]!==null)return;
+ if(e.target.dataset.chk!==undefined){const sel=[...box.querySelectorAll('select')];if(sel.some(s=>!s.value)){fb.textContent='Choose an answer for every row.';fb.className='fb bad';return}
+  let all=true;sel.forEach(s=>{const ok=s.value===s.dataset.k;if(!ok)all=false;s.style.borderColor=ok?'#16a34a':'#dc2626';s.disabled=true});res[n]=all;
+  fb.textContent=(all?'✅ Correct! ':'❌ Not quite. ')+q.e;fb.className='fb '+(all?'ok':'bad');upd();return}
+ const b=e.target.closest('.opt');if(!b)return;const ok=+b.dataset.i===q.c;res[n]=ok;
+ box.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(+o.dataset.i===q.c)o.classList.add('ok')});if(!ok)b.classList.add('bad');
+ fb.textContent=(ok?'✅ Correct! ':'❌ Not quite. ')+q.e;fb.className='fb '+(ok?'ok':'bad');upd()};
+$('#again').onclick=build;
+$('#rev').onclick=()=>{const r=$('#review'),w=Q.map((q,n)=>[q,n]).filter(([q,n])=>res[n]!==true);
+ r.style.display='block';r.innerHTML=w.length?'<b>Review:</b> '+w.map(([q,n])=>`Q${n+1}${res[n]===null?' (not answered)':''}: ${q.match?q.match.map(m=>m[0]+' = '+m[1]).join('; '):esc(q.o[q.c])}`).join(' &nbsp;|&nbsp; '):'🌟 Perfect – no mistakes to check!'};
+build();
+/* practical */
+$('#r1').onclick=()=>play($('#o1'),[10,9,8,7,6,5,4,3,2,1,{t:'Blast off! 🚀',c:'g'}],300);
+$('#r2').onclick=()=>{const n=Math.max(1,Math.min(12,parseInt($('#tn').value)||1));play($('#o2'),Array.from({length:12},(_,i)=>`${n} x ${i+1} = ${n*(i+1)}`),150)};
+let att=0;const PW='python';
+$('#r3').onclick=()=>{const o=$('#o3'),v=$('#pw').value.trim();if(!v)return;att++;const d=document.createElement('div');
+ if(v.toLowerCase()===PW){d.className='g';d.textContent=`✅ Access granted after ${att} attempt${att>1?'s':''} – loop stopped!`;att=0}else{d.className='w';d.textContent=`❌ Wrong (attempt ${att}) – the loop repeats. Hint: it’s a language!`}
+ o.appendChild(d);o.scrollTop=1e5;$('#pw').value=''};
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#r3').click()};
+let fx=false;
+function dbc(){$('#dbc').innerHTML='count = 1\nwhile count &lt;= 5:\n    print(count)'+(fx?'\n    <b>count = count + 1</b>':'');$('#df').textContent=fx?'↩ Hide fix':'💡 Show fix'}
+$('#df').onclick=()=>{fx=!fx;dbc();$('#od').innerHTML=''};
+$('#dr').onclick=()=>play($('#od'),fx?['1','2','3','4','5',{t:'✅ Stops!',c:'g'}]:['1','1','1','1','1','1',{t:'⚠ Never stops – no update line!',c:'w'}],300);dbc();
+const I=['🎯 Guess-the-number (5 attempts)','➕ Running total / average','🔁 for inside while'];let im=I.map(()=>0);
+function ri(){$('#imp').innerHTML=I.map((t,i)=>`<button class="chip ${im[i]?'on':''}" data-i="${i}">${t}</button>`).join('')}
+$('#imp').onclick=e=>{const c=e.target.closest('.chip');if(c){im[+c.dataset.i]^=1;ri()}};ri();
+const V={'loop':'Code that repeats.','iteration':'One go round the loop.','range()':'Makes a list of numbers to count through (stops before the end number).','condition':'A True/False test that decides if the loop continues.','counter':'A variable that counts the repeats.','infinite loop':'A loop that never stops – update the loop variable!','indentation':'The 4 spaces that show which lines are inside the loop.'};
+$('#voc').innerHTML=Object.keys(V).map(k=>`<button class="chip" data-k="${k}">${k}</button>`).join('');
+$('#voc').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;$$('#voc .chip').forEach(x=>x.classList.toggle('on',x===c));$('#vdef').textContent=V[c.dataset.k]};
+$('#trc').onclick=()=>play($('#otr'),['2','4','6'],300);
+/* energy project */
+function calc(){const r=$('#cr');try{const a=$('#ca').value.trim(),w=$('#cw').value.trim(),h=$('#ch').value.trim();
+ if(!/^\d+$/.test(a)||w===''||h===''||isNaN(Number(w))||isNaN(Number(h)))throw 0;
+ let e=10*Number(w)+6.25*Number(h)-5*Number(a);e+=document.querySelector('input[name=g]:checked').value==='m'?5:-161;
+ r.className='fb ok';r.textContent=`${$('#cn').value} needs about ${Math.round(e*1.4)} calories a day.`}catch(x){r.className='fb bad';r.textContent='Please type numbers in age, weight and height.'}}
+$('#cb').onclick=calc;
+const TS=[['Test 1: Alex, 30, 70, 175, m → about 2308','Alex',30,70,175,'m'],['Test 2: Sam, 25, 60, 165, f → about 1883','Sam',25,60,165,'f'],['Test 3: letters for the age → friendly message','Alex','abc',70,175,'m']];
+$('#tst').innerHTML=TS.map((t,i)=>`<button class="chip" data-i="${i}" style="text-align:left;font-size:1rem">${t[0]}</button>`).join('');
+$('#tst').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const t=TS[+c.dataset.i];$('#cn').value=t[1];$('#ca').value=t[2];$('#cw').value=t[3];$('#ch').value=t[4];document.querySelector(`input[name=g][value=${t[5]}]`).checked=true;calc()};
+/* teams */
+let T=[1,2,3,4,5,6].map(i=>({name:'Team '+i,mem:'',p:0}));
+function rk(){$('#trk').innerHTML=T.length?T.map((t,i)=>`<div class="trow" title="${esc(t.mem.replace(/\n/g,', '))}"><b class="tn">${esc(t.name)}</b><div class="bar" style="height:1rem"><i style="width:${t.p/8*100}%;${t.p===8?'background:var(--green)':''}"></i></div><span class="tp">${t.p}/8</span><button data-i="${i}" data-d="-1">−</button><button data-i="${i}" data-d="1">+</button></div>`).join(''):'<div>Add teams in the Teams tab.</div>'}
+function rtm(){$('#tms').innerHTML=T.map((t,i)=>`<div class="q"><span class="tag">Team ${i+1}</span><input class="tin" data-i="${i}" data-f="name" value="${esc(t.name)}" placeholder="Team name"><textarea class="tin" data-i="${i}" data-f="mem" placeholder="Team members (one per line)">${esc(t.mem)}</textarea><button class="btn alt" data-del="${i}">🗑 Remove</button></div>`).join('')}
+$('#tms').oninput=e=>{const x=e.target;if(x.dataset.f){T[+x.dataset.i][x.dataset.f]=x.value;rk()}};
+$('#tms').onclick=e=>{const d=e.target.dataset.del;if(d!==undefined){T.splice(+d,1);rtm();rk()}};
+$('#addt').onclick=()=>{T.push({name:'Team '+(T.length+1),mem:'',p:0});rtm();rk()};
+$('#trk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=T[+b.dataset.i];t.p=Math.max(0,Math.min(8,t.p+ +b.dataset.d));rk()};
+rk();rtm();
+/* plenary */
+const TR=[['#16a34a','🟢 Green – I can do it independently'],['#f59e0b','🟡 Yellow – I need a little help'],['#dc2626','🔴 Red – I need more practice']];let tc=[0,0,0];
+function rt(){$('#traf').innerHTML=TR.map((t,i)=>`<button style="background:${t[0]}" data-i="${i}">${t[1]}<br><span style="font-size:2rem">${tc[i]}</span></button>`).join('')}
+$('#traf').onclick=e=>{const b=e.target.closest('button');if(b){tc[+b.dataset.i]++;rt()}};$('#trst').onclick=()=>{tc=[0,0,0];rt()};rt();
+</script></body></html>
